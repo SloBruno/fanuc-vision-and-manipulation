@@ -1,16 +1,18 @@
-# Transferência para Ubuntu 24.04
+# Ubuntu 24.04 Setup
 
-## Arquivos
+Run the vision pipeline on Ubuntu 24.04 and the ROS Noetic control stack in an Ubuntu 20.04 VM.
 
-Extraia o pacote de transferência em uma pasta nova no Ubuntu. O pacote contém o código, os modelos e dados do Jokenpô e as trajetórias atuais. Se usar Git para obter o código, copie também do pacote os arquivos abaixo. Os caminhos são relativos à raiz do projeto.
+## Runtime assets
 
-- `jokenpo/vision/transformer_model.pt` e `jokenpo/vision/models/hand_landmarker.task` para o jogo.
-- `jokenpo/vision/dataset.json`, `jokenpo/vision/sequence_dataset.json` e `jokenpo/vision/gesture_model.pkl` para treino e classificação anteriores.
-- `trajectories/` para as cinco trajetórias gravadas. Transfira o diretório para `~/fanuc_pick_trajectories` no ambiente que rodará o painel ROS. Confira cada trajetória em simulação antes de usá-la em outra célula.
+Copy the following files from the transfer archive into the checkout:
 
-## Visão no Ubuntu 24.04
+- `jokenpo/vision/transformer_model.pt` and `jokenpo/vision/models/hand_landmarker.task` for game recognition.
+- `jokenpo/vision/dataset.json`, `jokenpo/vision/sequence_dataset.json`, and `jokenpo/vision/gesture_model.pkl` for training or the earlier classifier.
+- The saved sequences under `trajectories/` into `~/fanuc_pick_trajectories` on the system running the waypoint panel. Review each sequence in simulation before reusing it in a different cell.
 
-Execute na raiz do projeto. As versões correspondem ao ambiente Python 3.12 de origem, em x86-64.
+## Vision on Ubuntu 24.04
+
+Run these commands from the checkout root. The pinned dependencies are for the original Python 3.12 environment on x86-64.
 
 ```bash
 sudo apt install python3-venv libgl1 libglib2.0-0t64 fonts-dejavu-core
@@ -20,11 +22,11 @@ python -m pip install -r jokenpo/vision/requirements.txt
 python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.12.0+cpu'
 ```
 
-Conecte a D435i ao Ubuntu e teste a captura com `python jokenpo/vision/capture_test.py`. Se o Linux listar a câmera e o SDK não conseguir abri-la com o seu usuário, configure as regras udev conforme as [instruções do librealsense](https://github.com/IntelRealSense/librealsense/blob/master/doc/installation.md).
+Connect the RealSense D435i and run `python jokenpo/vision/capture_test.py`. If the camera appears in Linux but the SDK cannot open it, follow the [librealsense udev instructions](https://github.com/IntelRealSense/librealsense/blob/master/doc/installation.md).
 
-## ROS Noetic na VM Ubuntu 20.04
+## ROS Noetic VM
 
-Use uma VM com interface gráfica para executar RViz, o painel de trajetórias e a UI do jogo. Instale o ROS Noetic Desktop Full e execute, na VM, com uma cópia do repositório:
+Use a desktop Ubuntu 20.04 VM for RViz, the waypoint panel, and the game UI. Install ROS Noetic Desktop Full before running these commands from the checkout root in the VM.
 
 ```bash
 sudo apt install python3-catkin-tools python3-rosdep python3-tk python3-pyqt5 python3-serial \
@@ -36,64 +38,62 @@ git clone https://github.com/ros-industrial/fanuc.git ~/fanuc_ws/src/fanuc
 git -C ~/fanuc_ws/src/fanuc checkout d8f42bd73584b255df87098395512538882caea1
 source /opt/ros/noetic/setup.bash
 cd ~/fanuc_ws
-# Execute sudo rosdep init uma vez, caso o rosdep ainda esteja sem configuração.
+# Run sudo rosdep init once if rosdep is unconfigured.
 rosdep update --include-eol-distros
 rosdep install --from-paths src --ignore-src --rosdistro noetic -y
 catkin build fanuc_pick_demo fanuc_lrmate200id7l_moveit_config
 source devel/setup.bash
 ```
 
-A revisão acima veio do workspace original. O arquivo `patches/fanuc-driver-j23.patch` registra a alteração local de acoplamento J2/J3 em velocidade e aceleração. A decisão de aplicá-la à instalação física depende da revisão e validação da configuração da célula.
+The pinned driver revision matches the original workspace. [The recorded local patch](../patches/fanuc-driver-j23.patch) changes J2/J3 coupling for velocity and acceleration. Review and validate the patch against the physical cell before applying it.
 
-Abra cada terminal ROS com `source ~/fanuc_ws/devel/setup.bash`.
+Open each ROS terminal with `source ~/fanuc_ws/devel/setup.bash`.
 
-### Pick and place em dry-run
+### Pick and place dry-run
 
-Em um terminal da VM, execute `roslaunch fanuc_pick_demo initial_thumb_test.launch`. O planejamento precisa ler `/joint_states`. Use o simulador indicado adiante ou, em um ROS master isolado com o controlador desconectado, publique juntas fictícias em um segundo terminal:
+Start `roslaunch fanuc_pick_demo initial_thumb_test.launch`. For feedback, run the simulator or publish these example joint states in a separate terminal on an isolated ROS master with the physical controller disconnected:
 
 ```bash
 rostopic pub -r 5 /joint_states sensor_msgs/JointState \
   "{name: [joint_1, joint_2, joint_3, joint_4, joint_5, joint_6], position: [0, 0, 0, 0, 0, 0]}"
 ```
 
-Solicite o planejamento em outro terminal:
+Request and inspect the plan in another terminal:
 
 ```bash
 rostopic pub -1 /pick_demo/command std_msgs/String "data: 'PLAN'"
 rostopic echo -n 1 /pick_demo/planned_trajectory
 ```
 
-O painel pode ser aberto com `rosrun fanuc_pick_demo inspire485_slider_gui.py`. Os detalhes da interface e das travas estão no [README do pacote](../fanuc_pick_demo/README.md).
+Open the waypoint panel with `rosrun fanuc_pick_demo inspire485_slider_gui.py`. [Pick-and-place operation](../fanuc_pick_demo/README.md)
 
-### Jokenpô em simulação
+### Game simulation
 
-Execute estes comandos em terminais separados da VM. Substitua `/caminho/para/fanuc` pelo caminho real do repositório na VM. Deixe o controlador e a mão física desconectados nesta etapa.
-
-Para ouvir a contagem da interface do jogo no Linux, instale `sox` e configure a saída de áudio da VM.
+Run each command in its own VM terminal. Replace `/path/to/checkout` with the VM checkout path. Keep the physical controller and hand disconnected for simulation. Install `sox` and configure VM audio to hear the countdown.
 
 ```bash
 roslaunch fanuc_lrmate200id7l_moveit_config moveit_planning_execution.launch sim:=true
 roslaunch rosbridge_server rosbridge_websocket.launch address:=127.0.0.1
 roslaunch fanuc_pick_demo initial_thumb_test.launch
-python3 /caminho/para/fanuc/jokenpo/ros/jokenpo.py
-python3 /caminho/para/fanuc/jokenpo/ros/jokenpo_ui.py
+python3 /path/to/checkout/jokenpo/ros/jokenpo.py
+python3 /path/to/checkout/jokenpo/ros/jokenpo_ui.py
 ```
 
-No Ubuntu 24.04, abra um túnel para o rosbridge. Use o usuário e o IP da VM, que precisa ter SSH disponível.
+On Ubuntu 24.04, forward rosbridge over SSH using the VM login and address:
 
 ```bash
-ssh -N -L 127.0.0.1:9090:127.0.0.1:9090 usuario@ip-da-vm
+ssh -N -L 127.0.0.1:9090:127.0.0.1:9090 user@vm-address
 ```
 
-Da raiz do projeto no host, ative o ambiente virtual em cada terminal e inicie a visão e o visualizador:
+Activate the Python virtual environment in two terminals at the checkout root. Start vision in one and the viewer in the other:
 
 ```bash
 JOKENPO_HAND_MODE=usb python -u jokenpo/vision/run.py
 JOKENPO_VIEW_FRAME="$PWD/jokenpo/vision/frames/frame.png" python -u live_camera_view.py
 ```
 
-Pressione espaço na janela da câmera para iniciar a rodada. A visão usa a RealSense no host e envia a identificação do gesto via rosbridge. O controlador Inspire na VM permanece em dry-run.
+Press Space in the camera window to start the round. The camera is connected to the host and the Inspire node in the VM stays in dry-run.
 
-## Validação na célula
+## Physical cell validation
 
-A instalação física depende da rede da célula, da configuração do controlador do FANUC LR Mate 200iD/7L e da ligação USB/RS-485 da mão Inspire. Confirme a conectividade do controlador, o caminho serial estável em `/dev/serial/by-id` quando disponível, o ID Modbus e a permissão do usuário sobre a porta. Se a mão ficar na VM, encaminhe o dispositivo USB para a VM. Valide TCP, payload, acoplamento J2/J3, limites, parada de emergência e trajetórias com a equipe da célula antes de habilitar movimento.
+Confirm controller network access, the Inspire Modbus ID, and serial port permissions. Use a stable path under `/dev/serial/by-id` when available. If the VM runs the hand node, pass the USB device through to the VM. Validate TCP, payload, joint coupling, limits, emergency stop, and taught trajectories with the cell team before enabling motion.

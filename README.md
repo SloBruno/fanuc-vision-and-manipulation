@@ -1,39 +1,33 @@
-# FANUC LR Mate e Inspire 485
+# FANUC Vision & Manipulation
 
-Dois projetos de robótica com um braço FANUC LR Mate 200iD/7L e uma mão Inspire 485. O **pick and place** ensina e reproduz sequências de manipulação. O **Jokenpô** usa uma câmera RealSense para reconhecer o gesto do jogador e responder com a mão robótica.
+**Two robotics demos on a FANUC LR Mate 200iD/7L with an Inspire 485 robotic hand.** Teach and replay pick-and-place sequences, or play rock–paper–scissors against a robot that recognizes your hand gesture through a RealSense camera.
 
-| Projeto | Como funciona | Onde começar |
-| --- | --- | --- |
-| **Pick and place** | O painel grava as juntas medidas do braço e a configuração da mão em cada ponto. Os pontos podem ser editados, salvos em JSON e reproduzidos como uma sequência. O lançamento inicial também permite inspecionar uma trajetória em dry-run. | [Operação e código do pick and place](fanuc_pick_demo/README.md) |
-| **Pedra, papel e tesoura** | A RealSense captura o jogador, o MediaPipe extrai pontos da mão e um Transformer classifica a sequência. O ROS sincroniza a contagem, o braço e a resposta da Inspire. | [Fluxo da rodada e código do Jokenpô](jokenpo/README.md) |
+This project integrates ROS-Industrial motion control, Modbus RTU hand control, and a PyTorch gesture classifier. The two demos share the arm and hand interfaces.
 
-## Arquitetura
+## System architecture
 
-```mermaid
-flowchart LR
-    Pick["Painel e coordenador de pick and place"] --> ROS["ROS Noetic"]
-    Camera["RealSense D435i"] --> Vision["MediaPipe e PyTorch"]
-    Vision --> Bridge["rosbridge"]
-    Bridge <--> ROS
-    Game["Interface e controle do Jokenpô"] <--> ROS
-    ROS --> Arm["FANUC via ROS-Industrial"]
-    ROS --> Hand["Inspire 485 via Modbus RTU"]
-```
+![System architecture showing the teach-and-replay panel and the game coordinator connected to ROS Noetic, with a RealSense vision pipeline through rosbridge and separate control paths to the FANUC arm and Inspire hand.](docs/images/system-architecture.png)
 
-## Estrutura do repositório
+## Pick and place
 
-| Caminho | Responsabilidade |
-| --- | --- |
-| [`fanuc_pick_demo/`](fanuc_pick_demo/) | Pacote Catkin com o coordenador, o painel PyQt5, a interface ROS da mão e o lançamento em dry-run |
-| [`fanuc_pick_project/`](fanuc_pick_project/) | Utilitário Inspire 485 e testes independentes do ROS |
-| [`jokenpo/`](jokenpo/) | Reconhecimento, coleta e treino de gestos, contagem e controle da rodada |
-| [`patches/`](patches/) | Alteração local do driver FANUC registrada em relação ao upstream |
-| [`docs/`](docs/) | Guia de desenvolvimento e instalação |
-| [`tools/`](tools/) | Utilitários de diagnóstico e scripts da instalação original |
+1. **Teach a sequence.** Jog the arm in RViz, set the fingers in the PyQt panel, and capture a waypoint. Each waypoint stores the measured joint positions, the hand settings, and a dwell time.
+2. **Edit and save.** Reorder waypoints, adjust pauses, and save the sequence as JSON. Saved sequences can be reopened, assigned a keyboard shortcut, and run once or in a loop.
+3. **Replay.** The panel sends arm segments through the ROS trajectory action. It waits for controller success or stable joint feedback at the target before issuing the hand command for that waypoint.
+4. **Inspect a plan.** A separate launch starts in dry-run. Send `PLAN` with joint-state feedback available to inspect the interpolated path to the initial pose on `/pick_demo/planned_trajectory`.
 
-## Desenvolvimento
+[Explore the pick-and-place package](fanuc_pick_demo/README.md)
 
-O teste mais rápido roda em Python puro, sem ROS e sem hardware:
+## Rock–paper–scissors
+
+1. **Start the round.** The game coordinator moves the arm to the starting pose and uses joint feedback to check arrival. The interface then runs the countdown.
+2. **Recognize the player's gesture.** At the play cue, the RealSense D435i pipeline feeds images to MediaPipe. The vision process converts 21 wrist-relative, scale-normalized hand landmarks into 63 features per frame and classifies a short sequence with a PyTorch Transformer. It checks for a stable prediction before responding.
+3. **Respond on the robot.** The vision process reports the player's gesture and selects the winning countergesture. In USB mode the response goes through rosbridge to the Inspire ROS node, which sends the corresponding hand command over Modbus RTU. The arm coordinator and vision process receive the same play cue.
+
+[Explore the round sequence, model, and training scripts](jokenpo/README.md)
+
+## Try it
+
+The hand utility can be tested without ROS, a camera, or a serial device:
 
 ```bash
 cd fanuc_pick_project
@@ -41,4 +35,14 @@ python3 -m unittest discover -s tests -v
 python3 scripts/thumbs_up.py
 ```
 
-O [guia de desenvolvimento](docs/desenvolvimento.md) mostra como validar cada componente e onde continuar o trabalho. Para instalar em outro computador, consulte o [guia do Ubuntu 24.04](docs/ubuntu-24.04.md). Os modelos, dados de treino e trajetórias da célula são distribuídos no pacote local de transferência.
+The [development guide](docs/development.md) covers the ROS interfaces and verification steps. The [Ubuntu setup guide](docs/ubuntu-24.04.md) covers the arm simulator, the Python vision environment, and the required local assets. The public repository contains source and documentation. Running recognition requires the trained checkpoint and MediaPipe model.
+
+## Source map
+
+| Directory | Contents |
+| --- | --- |
+| [`fanuc_pick_demo/`](fanuc_pick_demo/) | ROS package for trajectory teaching, dry-run planning, and the Inspire hand node |
+| [`jokenpo/`](jokenpo/) | Game coordinator, interface, camera and recognition pipeline, data collection, and model training |
+| [`fanuc_pick_project/`](fanuc_pick_project/) | Standalone Inspire 485 utility and hardware-free tests |
+| [`docs/`](docs/) | Architecture, development, and setup |
+| [`tools/`](tools/) and [`patches/`](patches/) | Diagnostics, legacy WSL tools, and the local FANUC driver patch |
