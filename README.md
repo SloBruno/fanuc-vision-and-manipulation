@@ -13,9 +13,9 @@ Both projects share the ROS-Industrial arm and Modbus RTU hand interfaces. Rock�
 1. **Teach a sequence.** Jog the arm in RViz, set the fingers in the PyQt panel, and capture a waypoint. Each waypoint stores the measured joint positions, the hand settings, and a dwell time.
 2. **Edit and save.** Reorder waypoints, adjust pauses, and save the sequence as JSON. Saved sequences can be reopened, assigned a keyboard shortcut, and run once or in a loop.
 3. **Replay.** The panel sends arm segments through the ROS trajectory action. It waits for controller success or stable joint feedback at the target before issuing the hand command for that waypoint.
-4. **Inspect a plan.** A separate launch starts in dry-run. Send `PLAN` with joint-state feedback available to inspect the interpolated path to the initial pose on `/pick_demo/planned_trajectory`.
+4. **Inspect a plan.** A separate launch starts in dry-run. Send `PLAN` with joint-state feedback available to inspect the interpolated path to the initial pose on `/pick_place/planned_trajectory`.
 
-[Explore the pick-and-place package](fanuc_pick_demo/README.md)
+[Explore the pick-and-place package](fanuc_pick_place/README.md)
 
 ## Rock–paper–scissors
 
@@ -49,7 +49,7 @@ The [development guide](docs/development.md) covers the ROS interfaces and verif
 
 | Directory | Contents |
 | --- | --- |
-| [`fanuc_pick_demo/`](fanuc_pick_demo/) | ROS package for trajectory teaching, dry-run planning, and the Inspire hand node |
+| [`fanuc_pick_place/`](fanuc_pick_place/) | ROS package for trajectory teaching, dry-run planning, and the Inspire hand node |
 | [`jokenpo/`](jokenpo/) | Game coordinator, interface, camera and recognition pipeline, data collection, and model training |
 | [`fanuc_pick_project/`](fanuc_pick_project/) | Standalone Inspire 485 utility and hardware-free tests |
 | [`docs/`](docs/) | Architecture, development, and setup |

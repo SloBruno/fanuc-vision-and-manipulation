@@ -10,7 +10,7 @@ The vision process publishes the recognized gesture on `/Acao_Mao` and chooses t
 | Arm coordinator | [`jokenpo.py`](ros/jokenpo.py) | Joint feedback, trajectory publication, and pose confirmation |
 | Recognition | [`run.py`](vision/run.py), [`features.py`](vision/features.py) | Capture, landmark normalization, sequence inference, and prediction stabilization |
 | Model | [`model_def.py`](vision/model_def.py) | PyTorch Transformer with 63 input features per frame and three output classes |
-| Robotic response | [`hand_control.py`](vision/hand_control.py), [Inspire ROS node](../fanuc_pick_demo/scripts/inspire485_hand_node.py) | Winning-gesture selection and hand control |
+| Robotic response | [`hand_control.py`](vision/hand_control.py), [Inspire ROS node](../fanuc_pick_place/scripts/inspire485_hand_node.py) | Winning-gesture selection and hand control |
 | Camera viewer | [`live_camera_view.py`](../live_camera_view.py) | Displays the latest processed frame and round status using the same camera feed |
 
 ## From camera pixels to a gesture

@@ -3,7 +3,7 @@
 import rospy
 from std_msgs.msg import Float64MultiArray, String, UInt16
 
-from fanuc_pick_demo.inspire485 import (HandConfig, Inspire485Hand,
+from fanuc_pick_place.inspire485 import (HandConfig, Inspire485Hand,
                                         discover_inspire_port)
 
 
@@ -24,7 +24,7 @@ class HandNode:
                             float(rospy.get_param("~timeout", 1.0)))
         execute = not dry_run and enabled and token == required
         self.hand = Inspire485Hand(config, execute=execute)
-        self.state = rospy.Publisher("/pick_demo/hand/state", String, queue_size=10, latch=True)
+        self.state = rospy.Publisher("/pick_place/hand/state", String, queue_size=10, latch=True)
         if execute:
             self.hand.connect()
             # Probe the configured port at startup, then release it. The
@@ -35,12 +35,12 @@ class HandNode:
             self.publish("READY_LIVE")
         else:
             self.publish("READY_DRY_RUN")
-        rospy.Subscriber("/pick_demo/hand/request", String, self.on_request, queue_size=1)
-        rospy.Subscriber("/pick_demo/hand/joint_command", Float64MultiArray,
+        rospy.Subscriber("/pick_place/hand/request", String, self.on_request, queue_size=1)
+        rospy.Subscriber("/pick_place/hand/joint_command", Float64MultiArray,
                          self.on_joint_command, queue_size=1)
-        rospy.Subscriber("/pick_demo/hand/calibrate", String,
+        rospy.Subscriber("/pick_place/hand/calibrate", String,
                          self.on_calibrate, queue_size=1)
-        rospy.Subscriber("/pick_demo/hand/clear_errors", String,
+        rospy.Subscriber("/pick_place/hand/clear_errors", String,
                          self.on_clear_errors, queue_size=1)
         rospy.Subscriber("/jokenpo/hand/rock", UInt16, self.on_rock, queue_size=1)
 

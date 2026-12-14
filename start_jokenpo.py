@@ -16,7 +16,8 @@ FRAME = TEMP / "jokenpo-camera.jpg"
 ROBOT = "Ubuntu-20.04"
 VISION = "Ubuntu-24.04"
 ROS = "source /opt/ros/noetic/setup.bash && source /home/labsim/summit_ai/devel/setup.bash"
-VIDEO = "/home/labsim/summit_ai/video"
+VISION_DIR = PROJECT / "jokenpo" / "vision"
+PROCESSED_FRAME = VISION_DIR / "frames" / "frame.png"
 PYTHON = "/home/labsim/inspire_hand_ws/venv/bin/python"
 
 
@@ -151,14 +152,17 @@ def linux_path(path):
 
 def ensure_vision():
     frame = shlex.quote(linux_path(FRAME))
-    if wsl(VISION, "pgrep -f '[p]ython -u run.py'").returncode != 0:
-        launch(VISION, f"env JOKENPO_HAND_MODE=usb JOKENPO_CAMERA_FRAME={frame} {PYTHON} -u run.py",
-               "/tmp/jokenpo-usb-vision.log", setup=f"cd {VIDEO} && ")
-    wait_for_frames(Path(r"\\wsl.localhost\Ubuntu-24.04") / VIDEO.lstrip("/") / "frames/frame.png",
+    recognition = shlex.quote(linux_path(VISION_DIR / "run.py"))
+    if wsl(VISION, "pgrep -f '[j]okenpo/vision/run.py'").returncode != 0:
+        launch(VISION, f"env JOKENPO_HAND_MODE=usb JOKENPO_CAMERA_FRAME={frame} {PYTHON} -u {recognition}",
+               "/tmp/jokenpo-usb-vision.log")
+    wait_for_frames(PROCESSED_FRAME,
                     "Reconhecimento sem quadros. Log no Ubuntu 24.04: /tmp/jokenpo-usb-vision.log")
     viewer = shlex.quote(linux_path(PROJECT / "live_camera_view.py"))
     if wsl(VISION, "pgrep -f '[l]ive_camera_view.py'").returncode != 0:
-        launch(VISION, f"{PYTHON} -u {viewer}", "/tmp/live_camera_view.log")
+        processed_frame = shlex.quote(linux_path(PROCESSED_FRAME))
+        launch(VISION, f"env JOKENPO_VIEW_FRAME={processed_frame} {PYTHON} -u {viewer}",
+               "/tmp/live_camera_view.log")
         wait_for(lambda: wsl(VISION, "pgrep -f '[l]ive_camera_view.py'").returncode == 0,
                  8, "Janela nao abriu. Log no Ubuntu 24.04: /tmp/live_camera_view.log")
 
@@ -186,11 +190,11 @@ def start():
     require(ros("timeout 7 rostopic echo -n 1 /robot_status"),
             "FANUC sem retorno no ROS. Confira cabo, IP 10.0.0.40 e o TP.")
     ensure_node("/inspire485_hand",
-                "rosrun fanuc_pick_demo inspire485_hand_node.py _dry_run:=false _enable_hand:=true "
+                "rosrun fanuc_pick_place inspire485_hand_node.py _dry_run:=false _enable_hand:=true "
                 "_confirmation_token:=MOVE_INSPIRE_485 _port:=auto _device_id:=1 _baudrate:=115200 "
                 "'_thumbs_up_angles:=[0,0,0,0,1000,1000]' '_thumbs_up_speeds:=[100,100,100,100,100,100]'",
                 "/tmp/jokenpo-hand-usb.log")
-    require(ros("timeout 5 rostopic echo -n 1 /pick_demo/hand/state"),
+    require(ros("timeout 5 rostopic echo -n 1 /pick_place/hand/state"),
             "Controlador da mao sem estado. Log no Ubuntu 20.04: /tmp/jokenpo-hand-usb.log")
     scripts = "/home/labsim/summit_ai/src/fanuc/scripts"
     ensure_node("/jokenpo_ui", f"python3 {scripts}/jokenpo_ui.py", "/tmp/jokenpo_ui.log")
