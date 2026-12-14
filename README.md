@@ -1,8 +1,8 @@
 # FANUC Vision & Manipulation
 
-**Two robotics demos on a FANUC LR Mate 200iD/7L with an Inspire 485 robotic hand.** Teach and replay pick-and-place sequences, or play rock–paper–scissors against a robot that recognizes your hand gesture through a RealSense camera.
+**Two robotics projects on a FANUC LR Mate 200iD/7L with an Inspire 485 robotic hand.** Teach and replay pick-and-place sequences, or play rock–paper–scissors against a robot that recognizes your hand gesture through a RealSense camera.
 
-This project integrates ROS-Industrial motion control, Modbus RTU hand control, and a PyTorch gesture classifier. The two demos share the arm and hand interfaces.
+Both projects share the ROS-Industrial arm and Modbus RTU hand interfaces. Rock–paper–scissors also uses a PyTorch gesture classifier.
 
 ## System architecture
 
