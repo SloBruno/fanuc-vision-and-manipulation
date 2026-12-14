@@ -78,11 +78,11 @@ class TeachPanel(QtWidgets.QWidget):
         self.setWindowTitle("FANUC + Inspire 485 - Ensinar trajetoria")
         self.resize(850, 780)
         self.hand_pub = rospy.Publisher(
-            "/pick_place/hand/joint_command", Float64MultiArray, queue_size=1)
+            "/pick_demo/hand/joint_command", Float64MultiArray, queue_size=1)
         self.calibration_pub = rospy.Publisher(
-            "/pick_place/hand/calibrate", String, queue_size=1)
+            "/pick_demo/hand/calibrate", String, queue_size=1)
         self.clear_errors_pub = rospy.Publisher(
-            "/pick_place/hand/clear_errors", String, queue_size=1)
+            "/pick_demo/hand/clear_errors", String, queue_size=1)
         self.arm_client = actionlib.SimpleActionClient(
             "/joint_trajectory_action", FollowJointTrajectoryAction)
         self.last_joints = None
@@ -96,7 +96,7 @@ class TeachPanel(QtWidgets.QWidget):
         self.signals.status.connect(self.set_status)
         self.signals.busy.connect(self.set_busy)
         rospy.Subscriber("/joint_states", JointState, self.on_joint_state, queue_size=1)
-        rospy.Subscriber("/pick_place/hand/state", String, self.on_hand_state, queue_size=10)
+        rospy.Subscriber("/pick_demo/hand/state", String, self.on_hand_state, queue_size=10)
         self.pending_hand_command = False
         self.keyboard_monitor = KeyboardMonitor(self)
         self.keyboard_monitor.key_pressed.connect(self.execute_hotkey)

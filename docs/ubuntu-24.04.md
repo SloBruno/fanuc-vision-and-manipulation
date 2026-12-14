@@ -33,7 +33,7 @@ sudo apt install python3-catkin-tools python3-rosdep python3-tk python3-pyqt5 py
   ros-noetic-industrial-core ros-noetic-moveit ros-noetic-rosbridge-server
 mkdir -p ~/fanuc_ws/src
 repo="$(pwd -P)"
-ln -s "$repo/fanuc_pick_place" ~/fanuc_ws/src/fanuc_pick_place
+ln -s "$repo/fanuc_pick_demo" ~/fanuc_ws/src/fanuc_pick_demo
 git clone https://github.com/ros-industrial/fanuc.git ~/fanuc_ws/src/fanuc
 git -C ~/fanuc_ws/src/fanuc checkout d8f42bd73584b255df87098395512538882caea1
 source /opt/ros/noetic/setup.bash
@@ -41,7 +41,7 @@ cd ~/fanuc_ws
 # Run sudo rosdep init once if rosdep is unconfigured.
 rosdep update --include-eol-distros
 rosdep install --from-paths src --ignore-src --rosdistro noetic -y
-catkin build fanuc_pick_place fanuc_lrmate200id7l_moveit_config
+catkin build fanuc_pick_demo fanuc_lrmate200id7l_moveit_config
 source devel/setup.bash
 ```
 
@@ -49,11 +49,9 @@ The pinned driver revision matches the original workspace. [The recorded local p
 
 Open each ROS terminal with `source ~/fanuc_ws/devel/setup.bash`.
 
-For an existing installation, rebuild the workspace with `fanuc_pick_place` and restart the arm, hand, and game processes together. Update external ROS clients to use the `/pick_place/` topics. Saved waypoint JSON files still use the same format.
-
 ### Pick and place dry-run
 
-Start `roslaunch fanuc_pick_place initial_thumb_test.launch`. For feedback, run the simulator or publish these example joint states in a separate terminal on an isolated ROS master with the physical controller disconnected:
+Start `roslaunch fanuc_pick_demo initial_thumb_test.launch`. For feedback, run the simulator or publish these example joint states in a separate terminal on an isolated ROS master with the physical controller disconnected:
 
 ```bash
 rostopic pub -r 5 /joint_states sensor_msgs/JointState \
@@ -63,11 +61,11 @@ rostopic pub -r 5 /joint_states sensor_msgs/JointState \
 Request and inspect the plan in another terminal:
 
 ```bash
-rostopic pub -1 /pick_place/command std_msgs/String "data: 'PLAN'"
-rostopic echo -n 1 /pick_place/planned_trajectory
+rostopic pub -1 /pick_demo/command std_msgs/String "data: 'PLAN'"
+rostopic echo -n 1 /pick_demo/planned_trajectory
 ```
 
-Open the waypoint panel with `rosrun fanuc_pick_place inspire485_slider_gui.py`. [Pick-and-place operation](../fanuc_pick_place/README.md)
+Open the waypoint panel with `rosrun fanuc_pick_demo inspire485_slider_gui.py`. [Pick-and-place operation](../fanuc_pick_demo/README.md)
 
 ### Game simulation
 
@@ -76,7 +74,7 @@ Run each command in its own VM terminal. Replace `/path/to/checkout` with the VM
 ```bash
 roslaunch fanuc_lrmate200id7l_moveit_config moveit_planning_execution.launch sim:=true
 roslaunch rosbridge_server rosbridge_websocket.launch address:=127.0.0.1
-roslaunch fanuc_pick_place initial_thumb_test.launch
+roslaunch fanuc_pick_demo initial_thumb_test.launch
 python3 /path/to/checkout/jokenpo/ros/jokenpo.py
 python3 /path/to/checkout/jokenpo/ros/jokenpo_ui.py
 ```

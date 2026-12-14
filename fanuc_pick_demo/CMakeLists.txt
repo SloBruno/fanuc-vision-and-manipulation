@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.0.2)
-project(fanuc_pick_place)
+project(fanuc_pick_demo)
 
 find_package(catkin REQUIRED COMPONENTS rospy sensor_msgs std_msgs trajectory_msgs)
 catkin_python_setup()

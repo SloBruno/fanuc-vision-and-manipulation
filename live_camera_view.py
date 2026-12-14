@@ -42,7 +42,7 @@ ros = roslibpy.Ros(host=os.environ.get("ROSBRIDGE_HOST", "127.0.0.1"), port=int(
 ros.run(timeout=10)
 space = roslibpy.Topic(ros, "/jokenpo/space_pressed", "std_msgs/Empty")
 space.advertise()
-calibrate = roslibpy.Topic(ros, "/pick_place/hand/calibrate", "std_msgs/String")
+calibrate = roslibpy.Topic(ros, "/pick_demo/hand/calibrate", "std_msgs/String")
 calibrate.advertise()
 unknown_state = "Aguardando estado do robo"
 state = {"round": (unknown_state, 0), "play_at": 0,
@@ -73,7 +73,7 @@ play_cue = roslibpy.Topic(ros, "/jokenpo/play_now", "std_msgs/Empty")
 play_cue.subscribe(on_play)
 robot_status = roslibpy.Topic(ros, "/robot_status", "industrial_msgs/RobotStatus", throttle_rate=250)
 robot_status.subscribe(on_robot_status)
-hand_status = roslibpy.Topic(ros, "/pick_place/hand/state", "std_msgs/String")
+hand_status = roslibpy.Topic(ros, "/pick_demo/hand/state", "std_msgs/String")
 hand_status.subscribe(on_hand_state)
 cv2.namedWindow(window, cv2.WINDOW_NORMAL)
 last_start = float("-inf")

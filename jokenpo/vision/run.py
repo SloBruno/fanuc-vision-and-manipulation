@@ -111,7 +111,7 @@ use_serial_hand = os.environ.get("JOKENPO_HAND_MODE") == "usb"
 if use_serial_hand:
     if ros_client is not None and ros_client.is_connected:
         serial_hand = roslibpy.Topic(
-            ros_client, "/pick_place/hand/joint_command", "std_msgs/Float64MultiArray"
+            ros_client, "/pick_demo/hand/joint_command", "std_msgs/Float64MultiArray"
         )
         serial_hand.advertise()
         serial_rock = roslibpy.Topic(ros_client, "/jokenpo/hand/rock", "std_msgs/UInt16")

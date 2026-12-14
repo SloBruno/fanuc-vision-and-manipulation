@@ -11,17 +11,17 @@ The ROS 1 package provides a waypoint editor for teaching manipulation sequences
 
 ## Teach and replay
 
-Run `rosrun fanuc_pick_place inspire485_slider_gui.py`. Jog the arm in RViz and set the fingers in the panel, then select **Gravar ponto atual** to record a waypoint. Reorder points, edit the dwell time, and save the sequence as JSON. The keyboard monitor reads saved trajectories from `~/fanuc_pick_trajectories`. A sequence can run once or in a loop.
+Run `rosrun fanuc_pick_demo inspire485_slider_gui.py`. Jog the arm in RViz and set the fingers in the panel, then select **Gravar ponto atual** to record a waypoint. Reorder points, edit the dwell time, and save the sequence as JSON. The keyboard monitor reads saved trajectories from `~/fanuc_pick_trajectories`. A sequence can run once or in a loop.
 
 The **Ir para pose inicial** button targets `[0, 0, -45, 0, 45, 0]` degrees. The panel requires the **Habilitar movimento fisico** checkbox and a confirmation dialog before playback.
 
 ## Initial-pose dry-run
 
 ```bash
-roslaunch fanuc_pick_place initial_thumb_test.launch
+roslaunch fanuc_pick_demo initial_thumb_test.launch
 # In a second terminal, with simulated joint states available:
-rostopic pub -1 /pick_place/command std_msgs/String "data: 'PLAN'"
-rostopic echo -n 1 /pick_place/planned_trajectory
+rostopic pub -1 /pick_demo/command std_msgs/String "data: 'PLAN'"
+rostopic echo -n 1 /pick_demo/planned_trajectory
 ```
 
 The default launch publishes the plan for inspection and leaves the arm command topic and serial port idle. See the [Ubuntu setup guide](../docs/ubuntu-24.04.md#pick-and-place-dry-run) for supplying simulated feedback.

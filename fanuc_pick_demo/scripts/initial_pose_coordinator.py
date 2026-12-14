@@ -31,20 +31,20 @@ class InitialPoseCoordinator:
         self.token = str(rospy.get_param("~confirmation_token", "NOT_CONFIRMED"))
         self.joint_state_topic = rospy.get_param("~joint_state_topic", "/joint_states")
         robot_topic = rospy.get_param("~robot_command_topic", "/joint_path_command")
-        planned_topic = rospy.get_param("~planned_trajectory_topic", "/pick_place/planned_trajectory")
-        command_topic = rospy.get_param("~command_topic", "/pick_place/command")
-        hand_topic = rospy.get_param("~hand_request_topic", "/pick_place/hand/request")
+        planned_topic = rospy.get_param("~planned_trajectory_topic", "/pick_demo/planned_trajectory")
+        command_topic = rospy.get_param("~command_topic", "/pick_demo/command")
+        hand_topic = rospy.get_param("~hand_request_topic", "/pick_demo/hand/request")
 
         self._busy = threading.Lock()
         self.real_pub = rospy.Publisher(robot_topic, JointTrajectory, queue_size=1)
         self.plan_pub = rospy.Publisher(planned_topic, JointTrajectory, queue_size=1, latch=True)
-        self.state_pub = rospy.Publisher("/pick_place/state", String, queue_size=10, latch=True)
+        self.state_pub = rospy.Publisher("/pick_demo/state", String, queue_size=10, latch=True)
         self.hand_pub = rospy.Publisher(hand_topic, String, queue_size=1, latch=True)
         rospy.Subscriber(command_topic, String, self.on_command, queue_size=1)
         self.publish_state("READY_DRY_RUN" if self.dry_run else "READY_LIVE_LOCKED")
 
     def publish_state(self, value):
-        rospy.loginfo("pick_place state: %s", value)
+        rospy.loginfo("pick_demo state: %s", value)
         self.state_pub.publish(String(data=value))
 
     def on_command(self, message):
@@ -117,7 +117,7 @@ class InitialPoseCoordinator:
 
             if self.dry_run or command == "PLAN":
                 self.publish_state("DRY_RUN_PLANNED")
-                rospy.logwarn("Dry-run: trajectory published only to /pick_place/planned_trajectory")
+                rospy.logwarn("Dry-run: trajectory published only to /pick_demo/planned_trajectory")
                 return
             if not self.live_is_unlocked(command):
                 self.publish_state("REJECTED_SAFETY_LOCK")
