@@ -1,20 +1,44 @@
-# Projetos FANUC e Inspire 485
+# FANUC LR Mate e Inspire 485
 
-| Projeto | Código | Estado |
+Dois projetos de robótica com um braço FANUC LR Mate 200iD/7L e uma mão Inspire 485. O **pick and place** ensina e reproduz sequências de manipulação. O **Jokenpô** usa uma câmera RealSense para reconhecer o gesto do jogador e responder com a mão robótica.
+
+| Projeto | Como funciona | Onde começar |
 | --- | --- | --- |
-| Pick and place | [Pacote ROS](fanuc_pick_demo/) e [utilitário Inspire 485](fanuc_pick_project/) | Planejamento da pose inicial, painel para ensinar, editar e reproduzir trajetórias e teste de joinha. A rotina completa usa trajetórias ensinadas na célula. |
-| Pedra, papel e tesoura (Jokenpô) | [Visão](jokenpo/vision/) e [nós ROS](jokenpo/ros/) | Captura RealSense, reconhecimento com MediaPipe e PyTorch, interface do jogo e integração com o braço e a mão. |
+| **Pick and place** | O painel grava as juntas medidas do braço e a configuração da mão em cada ponto. Os pontos podem ser editados, salvos em JSON e reproduzidos como uma sequência. O lançamento inicial também permite inspecionar uma trajetória em dry-run. | [Operação e código do pick and place](fanuc_pick_demo/README.md) |
+| **Pedra, papel e tesoura** | A RealSense captura o jogador, o MediaPipe extrai pontos da mão e um Transformer classifica a sequência. O ROS sincroniza a contagem, o braço e a resposta da Inspire. | [Fluxo da rodada e código do Jokenpô](jokenpo/README.md) |
 
-O [guia de transferência](docs/ubuntu-24.04.md) cobre os arquivos locais, a instalação da visão no Ubuntu 24.04 e os comandos de teste e simulação. O braço ainda usa ROS 1 Noetic, Catkin e MoveIt 1. O guia usa uma VM Ubuntu 20.04 para conservar esse ambiente no computador de destino. O ROS Noetic chegou ao fim de suporte em maio de 2025. [Comunicado da Canonical](https://ubuntu.com/blog/ros-noetic-is-eol-take-action-to-maintain-fleet-security)
+## Arquitetura
 
-Os lançadores da raiz com dependências de WSL pertencem à instalação original do Windows. Os dados de treino, pesos treinados, modelo MediaPipe e trajetórias salvas são transferidos com os arquivos locais.
+```mermaid
+flowchart LR
+    Pick["Painel e coordenador de pick and place"] --> ROS["ROS Noetic"]
+    Camera["RealSense D435i"] --> Vision["MediaPipe e PyTorch"]
+    Vision --> Bridge["rosbridge"]
+    Bridge <--> ROS
+    Game["Interface e controle do Jokenpô"] <--> ROS
+    ROS --> Arm["FANUC via ROS-Industrial"]
+    ROS --> Hand["Inspire 485 via Modbus RTU"]
+```
 
-## Teste unitário do Inspire 485
+## Estrutura do repositório
 
-A partir da raiz, sem câmera, porta serial ou ROS:
+| Caminho | Responsabilidade |
+| --- | --- |
+| [`fanuc_pick_demo/`](fanuc_pick_demo/) | Pacote Catkin com o coordenador, o painel PyQt5, a interface ROS da mão e o lançamento em dry-run |
+| [`fanuc_pick_project/`](fanuc_pick_project/) | Utilitário Inspire 485 e testes independentes do ROS |
+| [`jokenpo/`](jokenpo/) | Reconhecimento, coleta e treino de gestos, contagem e controle da rodada |
+| [`patches/`](patches/) | Alteração local do driver FANUC registrada em relação ao upstream |
+| [`docs/`](docs/) | Guia de desenvolvimento e instalação |
+| [`tools/`](tools/) | Utilitários de diagnóstico e scripts da instalação original |
+
+## Desenvolvimento
+
+O teste mais rápido roda em Python puro, sem ROS e sem hardware:
 
 ```bash
 cd fanuc_pick_project
-python3 -m unittest discover -s tests
+python3 -m unittest discover -s tests -v
 python3 scripts/thumbs_up.py
 ```
+
+O [guia de desenvolvimento](docs/desenvolvimento.md) mostra como validar cada componente e onde continuar o trabalho. Para instalar em outro computador, consulte o [guia do Ubuntu 24.04](docs/ubuntu-24.04.md). Os modelos, dados de treino e trajetórias da célula são distribuídos no pacote local de transferência.

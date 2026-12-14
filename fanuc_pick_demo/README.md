@@ -1,7 +1,13 @@
-# FANUC pick demo - etapa 1
+# Pick and place com FANUC e Inspire 485
 
-Pacote ROS1 para levar o LR Mate 200iD a pose inicial e, depois do feedback de
-chegada, solicitar `THUMBS_UP` a mao Inspire 485.
+O pacote ROS 1 reúne dois fluxos. O coordenador calcula a trajetória até a pose inicial e, no modo físico, espera o feedback de chegada antes de solicitar um joinha. O painel permite ensinar e reproduzir sequências completas de pick and place com os pontos gravados na célula.
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| [`initial_pose_coordinator.py`](scripts/initial_pose_coordinator.py) | Lê `/joint_states`, valida as juntas e interpola o caminho até a pose inicial. |
+| [`inspire485_slider_gui.py`](scripts/inspire485_slider_gui.py) | Edita, grava, carrega e executa trajetórias ensinadas. |
+| [`inspire485_hand_node.py`](scripts/inspire485_hand_node.py) | Recebe pedidos ROS e aciona o driver Inspire 485. |
+| [`initial_pose.yaml`](config/initial_pose.yaml) | Define pose-alvo, duração, passos e limites usados pelo coordenador. |
 
 Interfaces: `/joint_states`, `/joint_path_command`,
 `/pick_demo/planned_trajectory`, `/pick_demo/state`,
@@ -16,6 +22,8 @@ rostopic pub -1 /pick_demo/command std_msgs/String "data: 'PLAN'"
 
 O padrao e dry-run. Nenhuma mensagem vai para `/joint_path_command` e a porta
 serial nem e aberta.
+
+O comando `PLAN` depende de feedback de juntas. Veja [como usar juntas simuladas e ler o plano](../docs/ubuntu-24.04.md#pick-and-place-em-dry-run) e [como validar alterações no pacote](../docs/desenvolvimento.md).
 
 ## Travas reais
 
