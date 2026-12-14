@@ -20,10 +20,18 @@ This project integrates ROS-Industrial motion control, Modbus RTU hand control, 
 ## Rock–paper–scissors
 
 1. **Start the round.** The game coordinator moves the arm to the starting pose and uses joint feedback to check arrival. The interface then runs the countdown.
-2. **Recognize the player's gesture.** At the play cue, the RealSense D435i pipeline feeds images to MediaPipe. The vision process converts 21 wrist-relative, scale-normalized hand landmarks into 63 features per frame and classifies a short sequence with a PyTorch Transformer. It checks for a stable prediction before responding.
+2. **Recognize the player's gesture.** The play cue resets the classifier's recent history. The game waits for a stable prediction of rock, paper, or scissors before commanding the robotic hand.
 3. **Respond on the robot.** The vision process reports the player's gesture and selects the winning countergesture. In USB mode the response goes through rosbridge to the Inspire ROS node, which sends the corresponding hand command over Modbus RTU. The arm coordinator and vision process receive the same play cue.
 
-[Explore the round sequence, model, and training scripts](jokenpo/README.md)
+### Hand recognition and neural network training
+
+**From camera to landmarks.** The RealSense D435i captures RGB frames. A pretrained MediaPipe Hand Landmarker locates 21 points on the player's hand. The code subtracts the wrist position and divides by a hand-size reference, producing 63 coordinates per frame. This makes the features less sensitive to hand position and apparent size in the image.
+
+**From landmarks to rock, paper, or scissors.** The project's PyTorch Transformer is trained on labeled sequences of those coordinates, including transitions between gestures. The local dataset snapshot contains **1,140 labeled sequences of 30 frames each**. The training script samples shorter windows from the end of each sequence and uses class-weighted cross-entropy to account for the uneven number of examples per gesture.
+
+**Live prediction.** During play, the model uses the latest two to five frames with a detected hand. The game smooths the class probabilities over successive predictions and applies a confidence threshold and stability check before selecting a countergesture. MediaPipe supplies the landmarks, the trained Transformer classifies the gesture, and the game rules choose the robot's response.
+
+[Explore the dataset, model, and training procedure](jokenpo/README.md#training-and-evaluation)
 
 ## Try it
 
