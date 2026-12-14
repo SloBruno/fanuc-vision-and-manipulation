@@ -1,0 +1,31 @@
+diff --git a/fanuc_driver/src/fanuc_utils.cpp b/fanuc_driver/src/fanuc_utils.cpp
+index d948015..3a612b2 100644
+--- a/fanuc_driver/src/fanuc_utils.cpp
++++ b/fanuc_driver/src/fanuc_utils.cpp
+@@ -47,13 +47,24 @@ namespace utils
+ {
+ 
+ 
+-// TBD: This transform should also account for velocity/acceleration affects
+-//      due to linkage, so that velocity calculation is accurate
++// This transform accounts for J2-J3 linkage in positions, velocities,
++// and accelerations so the computed robot velocity matches the actual joint
++// coupling used by the Fanuc controller.
+ void linkage_transform(const trajectory_msgs::JointTrajectoryPoint& pt_in,
+     trajectory_msgs::JointTrajectoryPoint* pt_out, double J23_factor)
+ {
+   *pt_out = pt_in;
+   linkage_transform(pt_in.positions, &(pt_out->positions), J23_factor);
++
++  if (pt_in.velocities.size() > 3)
++  {
++    linkage_transform(pt_in.velocities, &(pt_out->velocities), J23_factor);
++  }
++
++  if (pt_in.accelerations.size() > 3)
++  {
++    linkage_transform(pt_in.accelerations, &(pt_out->accelerations), J23_factor);
++  }
+ }
+ 
+ 

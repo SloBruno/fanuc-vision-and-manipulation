@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>fanuc_pick_demo</name>
+  <version>0.1.0</version>
+  <description>Safe ROS1 coordinator for the FANUC and Inspire 485 pick demo.</description>
+  <maintainer email="labsim@example.com">labsim</maintainer>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>trajectory_msgs</exec_depend>
+</package>

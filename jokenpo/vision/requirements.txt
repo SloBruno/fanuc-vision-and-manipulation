@@ -1,0 +1,10 @@
+# Ambiente original de visão no Ubuntu 24.04 (Python 3.12, x86-64).
+mediapipe==0.10.35
+numpy==2.4.6
+opencv-contrib-python==4.13.0.92
+pillow==12.2.0
+pyrealsense2==2.58.1.10581
+roslibpy==2.0.0
+# Treinamento e classificador anterior.
+joblib==1.5.3
+scikit-learn==1.9.0

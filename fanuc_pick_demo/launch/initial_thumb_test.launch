@@ -1,0 +1,40 @@
+<launch>
+  <!-- Safe default: does not publish to /joint_path_command. -->
+  <arg name="dry_run" default="true" />
+  <arg name="enable_motion" default="false" />
+  <arg name="confirmation_token" default="NOT_CONFIRMED" />
+  <arg name="command_topic" default="/pick_demo/command" />
+  <arg name="joint_state_topic" default="/joint_states" />
+  <arg name="robot_command_topic" default="/joint_path_command" />
+  <arg name="hand_request_topic" default="/pick_demo/hand/request" />
+  <arg name="hand_dry_run" default="true" />
+  <arg name="enable_hand" default="false" />
+  <arg name="hand_confirmation_token" default="NOT_CONFIRMED" />
+  <arg name="serial_port" default="/dev/ttyUSB2" />
+  <arg name="device_id" default="1" />
+
+  <node pkg="fanuc_pick_demo" type="initial_pose_coordinator.py"
+        name="initial_pose_coordinator" output="screen" required="true">
+    <rosparam command="load" file="$(find fanuc_pick_demo)/config/initial_pose.yaml" />
+    <param name="dry_run" value="$(arg dry_run)" />
+    <param name="enable_motion" value="$(arg enable_motion)" />
+    <param name="confirmation_token" value="$(arg confirmation_token)" />
+    <param name="command_topic" value="$(arg command_topic)" />
+    <param name="joint_state_topic" value="$(arg joint_state_topic)" />
+    <param name="robot_command_topic" value="$(arg robot_command_topic)" />
+    <param name="hand_request_topic" value="$(arg hand_request_topic)" />
+  </node>
+
+  <node pkg="fanuc_pick_demo" type="inspire485_hand_node.py"
+        name="inspire485_hand" output="screen" required="true">
+    <param name="dry_run" value="$(arg hand_dry_run)" />
+    <param name="enable_hand" value="$(arg enable_hand)" />
+    <param name="confirmation_token" value="$(arg hand_confirmation_token)" />
+    <param name="required_token" value="MOVE_INSPIRE_485" />
+    <param name="port" value="$(arg serial_port)" />
+    <param name="device_id" value="$(arg device_id)" />
+    <param name="baudrate" value="115200" />
+    <rosparam param="thumbs_up_angles">[0, 0, 0, 0, 1000, 1000]</rosparam>
+    <rosparam param="thumbs_up_speeds">[100, 100, 100, 100, 100, 100]</rosparam>
+  </node>
+</launch>

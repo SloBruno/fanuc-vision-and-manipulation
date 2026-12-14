@@ -1,0 +1,13 @@
+# Known pose from the existing move_robot.py. Confirm it physically at low speed.
+joint_names: [joint_1, joint_2, joint_3, joint_4, joint_5, joint_6]
+initial_pose_deg: [0.0, 0.0, -45.0, 0.0, 45.0, 0.0]
+duration: 8.0
+steps: 80
+joint_state_timeout: 5.0
+arrival_timeout: 30.0
+tolerance_deg: 1.0
+
+# Independent software envelope. These are intentionally conservative placeholders,
+# not the manufacturer's limits. Validate them against the exact robot/cell.
+software_min_deg: [-170.0, -100.0, -150.0, -180.0, -120.0, -180.0]
+software_max_deg: [170.0, 145.0, 150.0, 180.0, 120.0, 180.0]

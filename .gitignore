@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+devel/
+logs/
+*.log
+*.bak
+.env
+/dist/
+/trajectories/
+/jokenpo/vision/frames/
+/jokenpo/vision/models/
+/jokenpo/vision/dataset.json
+/jokenpo/vision/sequence_dataset.json
+/jokenpo/vision/*.pkl
+/jokenpo/vision/*.pt
